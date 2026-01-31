@@ -67,6 +67,7 @@ curl -X DELETE http://localhost:3000/rooms/alpha/bookings/BOOKING_ID
 - Kaikki ajat käsitellään UTC:na. Validoinnissa hylätään aikatulkinnaltaan virheelliset arvot.
 - "Menneisyys" määritellään suhteessa palvelimen `Date.now()`-arvoon. Jos `start` tai `end` on ennen nykyhetkeä, pyyntö hylätään.
 - Päällekkäisyys tarkistetaan vain saman huoneen varauksia vasten.
+- Sallitut huoneet ovat `huone1`, `huone2`, `huone3`. Muu huone -> `404 Room not found`.
 - Tallennus on in-memory; prosessin restart tyhjentää datan.
 
 ## Jatkokehitysideoita

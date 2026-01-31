@@ -4,6 +4,7 @@ const {
   NotFoundError
 } = require("../errors/AppError");
 const { validateBookingPayload } = require("../validation/bookingValidation");
+const { ALLOWED_ROOMS } = require("../config/rooms");
 
 // Business logic for booking operations.
 class BookingService {
@@ -13,11 +14,17 @@ class BookingService {
 
   // Returns bookings for a room (sorted in repository).
   listBookings(roomId) {
+    if (!ALLOWED_ROOMS.includes(roomId)) {
+      throw new NotFoundError("Room not found");
+    }
     return this.repository.getByRoom(roomId);
   }
 
   // Creates a booking with validation + overlap detection.
   createBooking(roomId, payload, nowMs = Date.now()) {
+    if (!ALLOWED_ROOMS.includes(roomId)) {
+      throw new NotFoundError("Room not found");
+    }
     const { startDate, endDate } = validateBookingPayload(payload, nowMs);
     const startMs = startDate.getTime();
     const endMs = endDate.getTime();
@@ -48,6 +55,9 @@ class BookingService {
 
   // Deletes booking by id or throws NotFoundError.
   deleteBooking(roomId, bookingId) {
+    if (!ALLOWED_ROOMS.includes(roomId)) {
+      throw new NotFoundError("Room not found");
+    }
     const removed = this.repository.remove(roomId, bookingId);
     if (!removed) {
       throw new NotFoundError("Booking not found");
