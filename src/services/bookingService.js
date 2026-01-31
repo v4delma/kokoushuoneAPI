@@ -1,0 +1,56 @@
+const { randomUUID } = require("crypto");
+const {
+  ConflictError,
+  NotFoundError
+} = require("../errors/AppError");
+const { validateBookingPayload } = require("../validation/bookingValidation");
+
+class BookingService {
+  constructor(repository) {
+    this.repository = repository;
+  }
+
+  listBookings(roomId) {
+    return this.repository.getByRoom(roomId);
+  }
+
+  createBooking(roomId, payload, nowMs = Date.now()) {
+    const { startDate, endDate } = validateBookingPayload(payload, nowMs);
+    const startMs = startDate.getTime();
+    const endMs = endDate.getTime();
+
+    const existing = this.repository.getByRoom(roomId);
+
+    // Overlap rule: newStart < existingEnd AND newEnd > existingStart
+    for (const booking of existing) {
+      const existingStart = Date.parse(booking.start);
+      const existingEnd = Date.parse(booking.end);
+      if (startMs < existingEnd && endMs > existingStart) {
+        throw new ConflictError("Booking overlaps with an existing booking");
+      }
+    }
+
+    const newBooking = {
+      id: randomUUID(),
+      roomId,
+      start: startDate.toISOString(),
+      end: endDate.toISOString(),
+      title: payload.title || "",
+      bookedBy: payload.bookedBy || "",
+      createdAt: new Date(nowMs).toISOString()
+    };
+
+    return this.repository.add(newBooking);
+  }
+
+  deleteBooking(roomId, bookingId) {
+    const removed = this.repository.remove(roomId, bookingId);
+    if (!removed) {
+      throw new NotFoundError("Booking not found");
+    }
+  }
+}
+
+module.exports = {
+  BookingService
+};
