@@ -34,7 +34,7 @@ Vastaukset:
 
 Esimerkki:
 ```bash
-curl -X POST http://localhost:3000/rooms/alpha/bookings ^
+curl -X POST http://localhost:3000/rooms/huone1/bookings ^
   -H "Content-Type: application/json" ^
   -d "{\"start\":\"2026-02-01T10:00:00Z\",\"end\":\"2026-02-01T11:00:00Z\",\"title\":\"Sprint\",\"bookedBy\":\"valtteri\"}"
 ```
@@ -47,7 +47,7 @@ Vastaukset:
 
 Esimerkki:
 ```bash
-curl http://localhost:3000/rooms/alpha/bookings
+curl http://localhost:3000/rooms/huone1/bookings
 ```
 
 ### DELETE /rooms/:roomId/bookings/:bookingId
@@ -59,7 +59,7 @@ Vastaukset:
 
 Esimerkki:
 ```bash
-curl -X DELETE http://localhost:3000/rooms/alpha/bookings/BOOKING_ID
+curl -X DELETE http://localhost:3000/rooms/huone1/bookings/BOOKING_ID
 ```
 
 ## Oletukset

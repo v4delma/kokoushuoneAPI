@@ -21,12 +21,12 @@ describe("Bookings API", () => {
     };
 
     const res = await request(app)
-      .post("/rooms/alpha/bookings")
+      .post("/rooms/huone1/bookings")
       .send(payload)
       .expect(201);
 
     expect(res.body).toHaveProperty("id");
-    expect(res.body.roomId).toBe("alpha");
+    expect(res.body.roomId).toBe("huone1");
     expect(res.body.start).toBe(payload.start);
   });
 
@@ -38,7 +38,7 @@ describe("Bookings API", () => {
       bookedBy: "tester"
     };
 
-    await request(app).post("/rooms/alpha/bookings").send(first).expect(201);
+    await request(app).post("/rooms/huone1/bookings").send(first).expect(201);
 
     const overlap = {
       start: isoFromNow(90),
@@ -48,7 +48,7 @@ describe("Bookings API", () => {
     };
 
     await request(app)
-      .post("/rooms/alpha/bookings")
+      .post("/rooms/huone1/bookings")
       .send(overlap)
       .expect(409);
   });
@@ -62,7 +62,7 @@ describe("Bookings API", () => {
     };
 
     await request(app)
-      .post("/rooms/alpha/bookings")
+      .post("/rooms/huone1/bookings")
       .send(payload)
       .expect(400);
   });
@@ -77,9 +77,23 @@ describe("Bookings API", () => {
     };
 
     await request(app)
-      .post("/rooms/alpha/bookings")
+      .post("/rooms/huone1/bookings")
       .send(payload)
       .expect(400);
+  });
+
+  test("rejects unknown room", async () => {
+    const payload = {
+      start: isoFromNow(60),
+      end: isoFromNow(120),
+      title: "Unknown room",
+      bookedBy: "tester"
+    };
+
+    await request(app)
+      .post("/rooms/unknown/bookings")
+      .send(payload)
+      .expect(404);
   });
 
   test("deletes booking and it no longer appears in list", async () => {
@@ -91,18 +105,18 @@ describe("Bookings API", () => {
     };
 
     const createRes = await request(app)
-      .post("/rooms/alpha/bookings")
+      .post("/rooms/huone1/bookings")
       .send(payload)
       .expect(201);
 
     const bookingId = createRes.body.id;
 
     await request(app)
-      .delete(`/rooms/alpha/bookings/${bookingId}`)
+      .delete(`/rooms/huone1/bookings/${bookingId}`)
       .expect(204);
 
     const listRes = await request(app)
-      .get("/rooms/alpha/bookings")
+      .get("/rooms/huone1/bookings")
       .expect(200);
 
     const ids = listRes.body.map((b) => b.id);
