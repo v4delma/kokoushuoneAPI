@@ -6,6 +6,14 @@ function errorHandler(err, req, res, next) {
     return next(err);
   }
 
+  // Express JSON parser error (invalid JSON).
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({
+      error: "BAD_JSON",
+      message: "Invalid JSON payload"
+    });
+  }
+
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       error: err.code,
