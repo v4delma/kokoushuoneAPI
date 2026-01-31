@@ -5,15 +5,18 @@ const {
 } = require("../errors/AppError");
 const { validateBookingPayload } = require("../validation/bookingValidation");
 
+// Business logic for booking operations.
 class BookingService {
   constructor(repository) {
     this.repository = repository;
   }
 
+  // Returns bookings for a room (sorted in repository).
   listBookings(roomId) {
     return this.repository.getByRoom(roomId);
   }
 
+  // Creates a booking with validation + overlap detection.
   createBooking(roomId, payload, nowMs = Date.now()) {
     const { startDate, endDate } = validateBookingPayload(payload, nowMs);
     const startMs = startDate.getTime();
@@ -43,6 +46,7 @@ class BookingService {
     return this.repository.add(newBooking);
   }
 
+  // Deletes booking by id or throws NotFoundError.
   deleteBooking(roomId, bookingId) {
     const removed = this.repository.remove(roomId, bookingId);
     if (!removed) {

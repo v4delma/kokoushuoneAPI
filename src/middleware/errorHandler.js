@@ -1,5 +1,6 @@
 const { AppError } = require("../errors/AppError");
 
+// Centralized error formatter for API responses.
 function errorHandler(err, req, res, next) {
   if (res.headersSent) {
     return next(err);

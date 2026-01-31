@@ -1,3 +1,4 @@
+// Minimal request logger with latency.
 function logger(req, res, next) {
   const start = Date.now();
 

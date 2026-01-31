@@ -1,8 +1,10 @@
 const { ValidationError } = require("../errors/AppError");
 
+// Strict UTC timestamp with optional milliseconds.
 const ISO_UTC_REGEX =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 
+// Parses and validates an ISO 8601 UTC value, returning a Date.
 function assertValidIsoUtc(value, fieldName) {
   if (typeof value !== "string" || !ISO_UTC_REGEX.test(value)) {
     throw new ValidationError(
@@ -16,6 +18,7 @@ function assertValidIsoUtc(value, fieldName) {
   return date;
 }
 
+// Validates payload and returns parsed Dates for business rules.
 function validateBookingPayload(payload, nowMs) {
   if (!payload || typeof payload !== "object") {
     throw new ValidationError("Request body must be a JSON object");

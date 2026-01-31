@@ -1,12 +1,15 @@
+// Controller for HTTP request/response mapping around bookings.
 class BookingsController {
   constructor(service) {
     this.service = service;
 
+    // Bind handlers so they can be passed directly to Express.
     this.createBooking = this.createBooking.bind(this);
     this.listBookings = this.listBookings.bind(this);
     this.deleteBooking = this.deleteBooking.bind(this);
   }
 
+  // POST /rooms/:roomId/bookings
   createBooking(req, res, next) {
     try {
       const booking = this.service.createBooking(
@@ -19,6 +22,7 @@ class BookingsController {
     }
   }
 
+  // GET /rooms/:roomId/bookings
   listBookings(req, res, next) {
     try {
       const bookings = this.service.listBookings(req.params.roomId);
@@ -28,6 +32,7 @@ class BookingsController {
     }
   }
 
+  // DELETE /rooms/:roomId/bookings/:bookingId
   deleteBooking(req, res, next) {
     try {
       this.service.deleteBooking(req.params.roomId, req.params.bookingId);

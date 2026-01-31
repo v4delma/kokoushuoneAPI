@@ -1,12 +1,15 @@
+// In-memory repository; keeps per-room booking lists sorted by start time.
 class InMemoryBookingRepository {
   constructor() {
     this.store = new Map(); // Map<roomId, Booking[]>
   }
 
+  // Returns array of bookings for a room (empty if none).
   getByRoom(roomId) {
     return this.store.get(roomId) || [];
   }
 
+  // Adds booking and returns it.
   add(booking) {
     const roomId = booking.roomId;
     const list = this.getByRoom(roomId).slice();
@@ -25,6 +28,7 @@ class InMemoryBookingRepository {
     return booking;
   }
 
+  // Removes booking by id. Returns true if removed, false if not found.
   remove(roomId, bookingId) {
     const list = this.getByRoom(roomId);
     const index = list.findIndex((b) => b.id === bookingId);
