@@ -14,6 +14,33 @@ Oletusportti: `3000` (voi muuttaa `PORT`-ympäristömuuttujalla).
 
 ## Endpoints
 
+### GET /rooms
+Listaa kaikki sallitut huoneet ja niiden metadatan.
+
+Vastaukset:
+- `200 OK` + lista huoneita
+
+Esimerkki:
+```bash
+curl http://localhost:3000/rooms
+```
+
+### GET /rooms/available?start=...&end=...
+Listaa huoneet, jotka ovat vapaana annetulla aikavälillä.
+
+Parametrit (query):
+- `start`: ISO 8601 UTC (esim. `2026-02-01T10:00:00Z`)
+- `end`: ISO 8601 UTC (esim. `2026-02-01T11:00:00Z`)
+
+Vastaukset:
+- `200 OK` + lista vapaista huoneista
+- `400 Bad Request` virheellinen aikaväli tai menneisyys
+
+Esimerkki:
+```bash
+curl "http://localhost:3000/rooms/available?start=2026-02-01T10:00:00Z&end=2026-02-01T11:00:00Z"
+```
+
 ### POST /rooms/:roomId/bookings
 Luo varauksen.
 
