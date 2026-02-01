@@ -96,6 +96,41 @@ describe("Bookings API", () => {
       .expect(404);
   });
 
+  test("lists rooms with metadata", async () => {
+    const res = await request(app)
+      .get("/rooms")
+      .expect(200);
+
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.length).toBe(3);
+    expect(res.body[0]).toHaveProperty("id");
+    expect(res.body[0]).toHaveProperty("capacity");
+    expect(res.body[0]).toHaveProperty("equipment");
+  });
+
+  test("lists available rooms for a time range", async () => {
+    const booking = {
+      start: isoFromNow(60),
+      end: isoFromNow(120),
+      title: "Busy",
+      bookedBy: "tester"
+    };
+
+    await request(app)
+      .post("/rooms/huone1/bookings")
+      .send(booking)
+      .expect(201);
+
+    const res = await request(app)
+      .get(`/rooms/available?start=${isoFromNow(90)}&end=${isoFromNow(100)}`)
+      .expect(200);
+
+    const ids = res.body.map((room) => room.id);
+    expect(ids).not.toContain("huone1");
+    expect(ids).toContain("huone2");
+    expect(ids).toContain("huone3");
+  });
+
   test("deletes booking and it no longer appears in list", async () => {
     const payload = {
       start: isoFromNow(60),
