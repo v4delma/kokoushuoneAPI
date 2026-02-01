@@ -53,6 +53,33 @@ function validateBookingPayload(payload, nowMs) {
   };
 }
 
+// Validates query string time range for availability searches.
+function validateTimeRangeQuery(query, nowMs) {
+  if (!query || typeof query !== "object") {
+    throw new ValidationError("Query parameters are required");
+  }
+
+  const startDate = assertValidIsoUtc(query.start, "start");
+  const endDate = assertValidIsoUtc(query.end, "end");
+
+  const startMs = startDate.getTime();
+  const endMs = endDate.getTime();
+
+  if (startMs >= endMs) {
+    throw new ValidationError("start must be before end");
+  }
+
+  if (startMs < nowMs || endMs < nowMs) {
+    throw new ValidationError("Time range cannot be in the past");
+  }
+
+  return {
+    startDate,
+    endDate
+  };
+}
+
 module.exports = {
-  validateBookingPayload
+  validateBookingPayload,
+  validateTimeRangeQuery
 };

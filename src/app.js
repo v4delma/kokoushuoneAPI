@@ -1,7 +1,10 @@
 const express = require('express');
 const { createBookingsRouter } = require('./routes/bookings');
+const { createRoomsRouter } = require('./routes/rooms');
 const { BookingsController } = require('./controllers/bookingsController');
+const { RoomsController } = require('./controllers/roomsController');
 const { BookingService } = require('./services/bookingService');
+const { RoomService } = require('./services/roomService');
 const {
   InMemoryBookingRepository,
 } = require('./repositories/bookingRepository');
@@ -19,8 +22,11 @@ function createApp() {
   const repository = new InMemoryBookingRepository();
   const service = new BookingService(repository);
   const controller = new BookingsController(service);
+  const roomService = new RoomService(repository);
+  const roomsController = new RoomsController(roomService);
 
   app.use(createBookingsRouter(controller));
+  app.use(createRoomsRouter(roomsController));
 
   // Fallback for unknown routes.
   app.use((req, res) => {
